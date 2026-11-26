@@ -2,11 +2,15 @@
 
 ## What to upload
 
-In your web root (or the directory that should run Lister), place:
+In your site's web root (Lister must be at the root of a domain or subdomain, not in a subfolder like `example.com/files/`), place:
 
 - `index.php`
 - `.htaccess`
 - `lister/` (the whole directory)
+
+`.htaccess` starts with a dot, so the Mac Finder and some FTP clients hide it and drag-and-drop can leave it behind. In the Finder, press Cmd-Shift-. to show it. If it's missing on Apache, Lister shows an installation error instead of the listing.
+
+Lister replaces any `index.php` or `.htaccess` already in the web root, so don't install it over an existing site.
 
 Do not upload `docs/`, `scripts/`, `router.php`, or other development-only files from the repository. You may keep a copy of this file for reference.
 
@@ -45,6 +49,8 @@ For the full repository map (including dev files), see `docs/notes.md`.
 ## Configuration
 
 Edit `lister/config/default.json` for paths, display, optional `security`, and `app.debug`. For hosting variables and deploy scripts, see `docs/configuration.md`.
+
+If your site sits behind a proxy or load balancer other than Cloudflare, add its addresses to `security.trusted_proxies`. Otherwise every visitor shares the proxy's IP and they hit the rate limit together.
 
 ## Legacy file
 

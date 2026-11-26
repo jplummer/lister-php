@@ -15,7 +15,6 @@ A clean directory listing application for web servers.
 - `docs/` - Development documentation
 - `scripts/` - Development and deployment scripts
 - `router.php` - Development server router
-- `test_security.php` - Test file
 
 See [INSTALL.md](INSTALL.md) for detailed installation instructions.
 
@@ -24,6 +23,10 @@ See [INSTALL.md](INSTALL.md) for detailed installation instructions.
 Lister is meant for low-traffic, personal browsing. Do not rely on it where sustained high request volume or heavy automated traffic is expected.
 
 `lister/config/default.json` includes an optional `security` block (per-IP request counts, bot-like user-agent rejection, and related logging). That is a light guardrail for quiet sites, not hosting-grade rate limiting or bot defense. For real volume or abuse, use your host’s controls or a different arrangement. You can set `"security.enabled": false` if you prefer not to use it.
+
+Rate limiting needs the visitor's real IP. Behind Cloudflare that works out of the box. Behind a different proxy or load balancer, add its addresses to `security.trusted_proxies`, or every visitor will share the proxy's IP and hit the limit together. See [docs/configuration.md](docs/configuration.md).
+
+`lister/log.php` is an optional, password-protected, read-only view of `lister/data/security.log`, for seeing whether bots are hammering the site. It is off by default and returns a 404 until you set `security.log_viewer_enabled` to `true` and create a password file, ideally one folder above your site so the web server can't serve it; the header of `log.php` explains how.
 
 ## Quick Start
 
@@ -57,7 +60,7 @@ curl -H 'User-Agent: Mozilla/5.0 (local smoke test)' http://localhost:8000/
 ├── .htaccess              # Apache security rules
 ├── lister/                # Application directory
 │   ├── api.php            # AJAX (folder expand)
-│   ├── log.php          # Optional security log viewer (off by default)
+│   ├── log.php            # Optional security log viewer (off by default)
 │   ├── preview.php        # Modal text/PDF preview helper
 │   ├── config/            # default.json, extensions.json
 │   ├── includes/          # PHP classes
@@ -81,6 +84,12 @@ See [docs/configuration.md](docs/configuration.md) for hosting setup and environ
 ## Development
 
 See [docs/notes.md](docs/notes.md) for development workflow and troubleshooting.
+
+Run the security tests before deploying (exits non-zero on any failure):
+
+```bash
+php scripts/test_security.php
+```
 
 ## Requirements
 

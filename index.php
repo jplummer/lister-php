@@ -17,6 +17,12 @@ $requiredFiles = [
   'lister/preview.php' => 'Text preview API for modal'
 ];
 
+// On Apache, .htaccess is what keeps lister/ internals private. It's a dotfile, so the
+// Finder and some FTP clients hide it and drag-and-drop uploads often leave it behind
+if (preg_match('/apache|litespeed/i', $_SERVER['SERVER_SOFTWARE'] ?? '')) {
+  $requiredFiles['.htaccess'] = 'Rules that keep lister/ internals private. It is hidden by default; in the Mac Finder press Cmd-Shift-. to show it, then upload it';
+}
+
 $missingFiles = [];
 $permissionIssues = [];
 

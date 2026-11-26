@@ -10,7 +10,8 @@
 lister/data/
 
 # Log viewer password hash (see lister/log.php)
-lister/config/log_viewer.json
+lister/config/log_viewer.php
+lister_log_viewer.php
 
 # Logs
 *.log

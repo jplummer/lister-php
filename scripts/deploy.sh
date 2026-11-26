@@ -37,10 +37,13 @@ put .htaccess
 put lister/*.php lister/
 put lister/.deploy-timestamp lister/
 put -r lister/assets lister/
-put -r lister/config lister/
+-mkdir lister/config
+put lister/config/*.json lister/config/
+-put lister/config/log_viewer.php ../lister_log_viewer.php
 put -r lister/includes lister/
 put -r lister/templates lister/
 -rm lister/admin.php
+-rm lister/config/log_viewer.json
 quit
 EOF
 else
@@ -62,10 +65,13 @@ put .htaccess
 put lister/*.php lister/
 put lister/.deploy-timestamp lister/
 put -r lister/assets lister/
-put -r lister/config lister/
+-mkdir lister/config
+put lister/config/*.json lister/config/
+-put lister/config/log_viewer.php ../lister_log_viewer.php
 put -r lister/includes lister/
 put -r lister/templates lister/
 -rm lister/admin.php
+-rm lister/config/log_viewer.json
 quit
 EOF
 fi
@@ -73,3 +79,12 @@ fi
 echo "Deployment complete!"
 echo "Deployed at: $DEPLOY_DATE (ID: $DEPLOY_ID)"
 echo "Visit: https://$HOST_DOMAIN/"
+
+# The password file upload above ignores errors, so a host that refuses writes outside the
+# web root fails silently and the log viewer then returns a 500
+if [ -f "$REPO_ROOT/lister/config/log_viewer.php" ]; then
+  echo ""
+  echo "Log viewer password: uploaded to the folder above $HOST_REMOTE_PATH as lister_log_viewer.php."
+  echo "If lister/log.php says it has no password_hash, your host refused that location;"
+  echo "upload lister/config/log_viewer.php to lister/config/ on the server instead."
+fi

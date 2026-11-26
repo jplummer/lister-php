@@ -5,9 +5,15 @@
  *
  * Off by default (returns 404). To turn it on:
  *   1. Set "log_viewer_enabled": true in the "security" block of lister/config/default.json
- *   2. Create lister/config/log_viewer.json containing {"password_hash": "..."}, where the hash is
- *      the output of: php -r 'echo password_hash("your password", PASSWORD_DEFAULT), "\n";'
- * log_viewer.json is gitignored and blocked from the web. Failed logins are limited per IP.
+ *   2. Create a password file containing
+ *        <?php return ['password_hash' => '...'];
+ *      where the hash is the output of:
+ *        php -r 'echo password_hash("your password", PASSWORD_DEFAULT), "\n";'
+ *      Put it one folder above your site, named lister_log_viewer.php, so the web server can
+ *      never serve it. If your host doesn't let you put files there, use
+ *      lister/config/log_viewer.php instead (blocked by .htaccess, and a PHP file prints nothing
+ *      when requested as long as PHP is working).
+ * Failed logins are limited per IP.
  */
 
 /** Sessions idle longer than this are logged out */
@@ -45,11 +51,19 @@ header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
 header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'");
 
-$passwordFile = __DIR__ . '/config/log_viewer.json';
-$passwordConfig = is_readable($passwordFile) ? json_decode((string) file_get_contents($passwordFile), true) : null;
-$passwordHash = is_array($passwordConfig) ? (string) ($passwordConfig['password_hash'] ?? '') : '';
+// Outside the web root first; lister/config is the fallback for hosts that don't allow that
+$passwordFiles = [dirname(__DIR__, 2) . '/lister_log_viewer.php', __DIR__ . '/config/log_viewer.php'];
+$passwordHash = '';
+foreach ($passwordFiles as $passwordFile) {
+  // @: hosts with open_basedir warn about paths outside the site
+  if (@is_readable($passwordFile)) {
+    $passwordConfig = include $passwordFile;
+    $passwordHash = is_array($passwordConfig) ? (string) ($passwordConfig['password_hash'] ?? '') : '';
+    break;
+  }
+}
 if ($passwordHash === '') {
-  plainResponse(500, 'The log viewer is enabled but lister/config/log_viewer.json has no password_hash. See the comment at the top of lister/log.php.');
+  plainResponse(500, 'The log viewer is enabled but has no password_hash. See the comment at the top of lister/log.php.');
 }
 
 require_once __DIR__ . '/includes/Security.php';
